@@ -16,7 +16,8 @@ def test_myLen():
 
 def mySum(L):
     '''assume L is a list of numbers; return its sum'''
-    return None
+    if L == []: return 0
+    else: return L[0] + mySum(L[1:])
 def test_mySum():
     print (mySum(L0) == 2039)
 
@@ -25,7 +26,7 @@ def maxLen(L):
     if len(L) == 1:
         return len(L[0]) 
     else:
-        return maxLen(L[0]),maxLen([1:])
+        return max(len(L[0]), maxLen(L[1:]))
         
 
 def test_maxLen():

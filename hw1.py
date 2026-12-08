@@ -23,5 +23,11 @@ def divides(n):
         return n % k == 0
     return div
 
-# I didn't do the prime function. I don't even know where to start.    
+def prime(n):
+    '''Returns True if n is prime: n > 1 and no number from 2 to n-1
+    divides it. Uses divides(n) from above and map/reduce from cs115.
+    (This function was missing.)'''
+    if n < 2:
+        return False
+    return not reduce(lambda a, b: a or b, map(divides(n), range(2, n)), False)
     

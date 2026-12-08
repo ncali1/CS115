@@ -13,6 +13,15 @@ I pledge my honor that I have abided by the Stevens Honor System
 piles = []         # list containing the current pile amounts
 num_piles = 0      # number of piles, which should equal len(pile)
 
+def read_int(prompt):
+    """ Keep asking until the user types a whole number (int() on other
+        input used to crash the game). """
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Please enter a whole number.")
+
 
 def play_nim():
     """ plays game of nim between user and computer; computer plays optimally """
@@ -44,18 +53,15 @@ def init_piles():
     global piles
     global num_piles
 
-    num_piles = (int(input('How many piles would you like....')))
-
-    if num_piles <= 0:
-        return init_piles()
+    num_piles = read_int('How many piles would you like....')
+    while num_piles <= 0:
+        num_piles = read_int('How many piles would you like....')
     piles= [0] * num_piles
 
     for x in range(num_piles):
-        print("How many in pile" + str(x))
-        y = int(input())
+        y = read_int("How many in pile " + str(x) + "? ")
         while y <= 0:
-            print('How many in pile' + str(x))
-            y = int(input())
+            y = read_int("How many in pile " + str(x) + "? ")
         piles[x] = y   
     
 def display_piles():
@@ -86,9 +92,9 @@ def get_pile():
     global num_piles
 
 
-    i = int(input("What pile do you want?"))
+    i = read_int("What pile do you want?")
     while i < 0 or i >= num_piles or piles[i] <= 0:
-        i = int(input("Please choose a different pile"))
+        i = read_int("Please choose a different pile")
     choose = i
     return choose
         
@@ -98,9 +104,10 @@ def get_number(pnum):
         and at most the amount in the pile."""
     global piles
 
-    y = int(input("How many?"))
-    while y <= 0 or y >=piles[pnum]:
-        y = int(input('How many?'))
+    y = read_int("How many?")
+    # > not >=: taking the whole pile is allowed ("at most the amount in the pile")
+    while y <= 0 or y > piles[pnum]:
+        y = read_int('How many?')
     return y
     
 

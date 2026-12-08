@@ -8,7 +8,7 @@ CS115 - Date Test Script
 '''
 import unittest
 import sys
-import date
+import hw12 as date  # the Date class lives in hw12.py
 from io import StringIO
 
 class Test(unittest.TestCase):

@@ -80,7 +80,10 @@ def randomCells(w, h):
 
 def copy(A):
     '''copies the old board'''
-    B = createBoard(len(A), len(A[0]))
+    # createBoard takes (width, height): width is the row length len(A[0])
+    # and height is the number of rows len(A). They were swapped, which
+    # broke every board that is not square.
+    B = createBoard(len(A[0]), len(A))
     for row in range(len(A)):
         for col in range(len(A[0])):
             B[row][col] = A[row][col]

@@ -1,4 +1,4 @@
-I pledge my honor that I have abided by the Stevens Honor System
+# I pledge my honor that I have abided by the Stevens Honor System
 
 from cs115 import *
 import math

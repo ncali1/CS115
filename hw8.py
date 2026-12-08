@@ -183,7 +183,6 @@ def findRunBits(s):
     runBits = min(n,7)
     return runBits
 
-    return None # TO DO
     # My solution is four lines of code, no recursion, but using the
     # built-in sum, min, and len functions as well as log and ceiling.
 
@@ -214,5 +213,8 @@ def test_compressA():
     assert compressA(L0) == '0100011111100011001010101'
     
 def test_uncompressA():
-    assert uncompressA(L0) == '0000000000000001111111111'
+    # uncompressA takes a COMPRESSED string (this test passed it L0 itself);
+    # compressing and then uncompressing must give back the original
+    for s in [L0, L1, L2, L3, L4, L5, L6, L7, L8]:
+        assert uncompressA(compressA(s)) == s
    

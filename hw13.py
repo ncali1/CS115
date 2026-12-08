@@ -32,18 +32,12 @@ class Board(object):
 
     def allowsMove(self, col):
         '''returns true if board can move into column, returns false if there is no room in column'''
-        if col > self.width or col < 0:
+        # Only this column matters, and its top cell is free exactly when the
+        # column has room. (The old loop returned True if ANY cell anywhere
+        # was empty, and accepted col == width, one past the last column.)
+        if col >= self.width or col < 0:
             return False
-
-        for r in range(self.height):
-            for c in range(self.width):
-                if self.board[r][c] == " ":
-                    return True
-
-        return False
-        
-            
-
+        return self.board[0][col] == ' '
 
     def addMove(self, col, ox):
         '''adds ox variable which holds a string in the column'''
@@ -69,7 +63,7 @@ class Board(object):
         nextCh = 'X'
         for col_string in move_string:
             col = int(col_string)
-            if 0 <= col <= self.width:
+            if 0 <= col < self.width:
                 self.addMove(col, nextCh)
             if nextCh == 'X':
                 nextCh = 'O'
@@ -79,97 +73,65 @@ class Board(object):
 
     def delMove(self, col):
         '''removes the top checker from the col, if empty it does nothing'''
-        if col < self.width or col > 0:
+        # (The bounds check was inverted, so this returned for every valid column.)
+        if col >= self.width or col < 0:
             return False
         for i in range(self.height):
             if self.board[i][col] != ' ':
                 self.board[i][col] = ' '
                 break
-                
 
-
+    def isFull(self):
+        '''returns True when no column has room left (the game is a tie)'''
+        return not any(self.allowsMove(c) for c in range(self.width))
 
     def winsFor(self, ox):
         ''' calls game if someone wins by horizontally, diagonally, and vertically'''
-        count = 0
-        for i in self.board:
-            for x in i:
-                if x == ox:
-                    count += 1
-                    if count == 4:
-                        return True
-                else:
+        # Check every starting cell in each of the four directions: right,
+        # down, down-right and down-left. (The old counters carried over from
+        # one row or column to the next, so a "four" could wrap across rows,
+        # and the diagonal check never actually returned True.)
+        for row in range(self.height):
+            for col in range(self.width):
+                for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
                     count = 0
-                    
-        for col in range(self.width):
-            for row in range(self.height):
-                if self.board[row][col] == ox:
-                    count += 1
-                    if count == 4:
-                        return True
-                else:
-                    count = 0
-            
-        count = 0
-        for col in range(self.width):
-            for row in range(self.height):
-                x = col
-                y = row
-                while x < self.width and y < self.height:
-                    if self.board[y][x] == ox:
-                        x+=1
-                        y+=1
+                    r, c = row, col
+                    while 0 <= r < self.height and 0 <= c < self.width and \
+                          self.board[r][c] == ox:
                         count += 1
-                    else:
-                        break
                         if count == 4:
                             return True
-
-                x = col
-                y = row
-                while x >= 0 and y < self.height:
-                    if self.board[y][x] == ox:
-                        x-=1
-                        y+=1
-                        count += 1
-                    else:
-                        break
-                        if count == 4:
-                            return True
-                        else:
-                            count = 0
+                        r += dr
+                        c += dc
         return False
-                    
-
-
-
 
     def hostName(self):
         print('Welcome to Connect 4')
         user = 'X'
         while True:
-            c = int(input(user + "'s choice:" ))
-            if 0 <= c <= self.width -1:
+            try:
+                c = int(input(user + "'s choice:" ))
+            except ValueError:
+                print('Select a column number')
+                continue
+            if self.allowsMove(c):
                 self.addMove(c, user)
                 print(self)
+                if self.winsFor(user):
+                    print("Congratulations,", user, "is the winner")
+                    break
+                if self.isFull():
+                    print("The board is full: it's a tie")
+                    break
                 if user == "O":
                     user = "X"
                 else:
                     user = "O"
             else:
+                # Includes full columns: the move used to be silently
+                # skipped while the turn still passed to the other player
                 print('Select a column number')
 
-            if self.winsFor("O"):
-                print("Conratulations, O is the winner")
-                break
-        
-            elif self.winsFor("X"):
-                print("Congratulations, X is the winner")
-                break
-                
-        
-        
-        
 def createBoard(w, h):
     '''creates a blank board with the given height and width'''
     x = []
@@ -184,8 +146,9 @@ def createBoard(w, h):
         
         
 
-b = Board(6,7)
-print(b)
-b.hostName()
-print(b)    
-
+# Play a game only when this file is run directly (not when imported).
+# Board(width, height): the standard board is 7 wide and 6 tall.
+if __name__ == "__main__":
+    b = Board(7, 6)
+    print(b)
+    b.hostName()

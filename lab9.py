@@ -93,5 +93,6 @@ def mset():
     # we looped through every image pixel; we now write the file
     image.saveFile()
 
-
-mset()
+# Draw the image only when this file is run directly, not when imported
+if __name__ == "__main__":
+    mset()

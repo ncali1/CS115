@@ -22,20 +22,17 @@ Nicholas Cali
 def binsearch(L, i, x):
     '''Assuming L[0:i] is sorted and 0 <= i <= len(L),
        return j such that 0 <= j <= i and L[0:j] <= x < L[j:i].'''
+    # (This was an unfinished placeholder that compared lists with numbers.)
+    # Invariant: L[0:j] <= x and x < L[hi:i], with j <= hi.
     j = 0
-    k = i
-    while j != x:
-        if L[0:i] <= k:
-            return k
-        elif x < L[k:i]:
-            return x
-        return hi - j
-    return hi
-   
-        
-    
-    pass # to do
-
+    hi = i
+    while j != hi:
+        mid = (j + hi) // 2
+        if L[mid] <= x:
+            j = mid + 1
+        else:
+            hi = mid
+    return j
 
 def testBinSearch():
     # in middle

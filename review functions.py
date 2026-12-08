@@ -27,22 +27,27 @@ def col_rev(lst):
     if lst == []:
         return []
     if isinstance(lst[0], list):
-        return col_rev(lst[1:]) + col_rev(lst[0])
+        return col_rev(lst[1:]) + [col_rev(lst[0])]  # keep the reversed sublist as one element
     return col_rev(lst[1:]) + [lst[0]]
 
 def keep_small_and_square(values, thresold):
-    return map(lambda x: x * x, filter(lambda x: x * x < thresold, values))
+    # list(...) because map/filter return lazy iterators in Python 3
+    return list(map(lambda x: x * x, filter(lambda x: x * x < thresold, values)))
 
 def collapse(lst):
     if lst ==[]:
         return []
     if isinstance(lst[0], list):
         return collapse(lst[0]) + collapse(lst[1:])
-    return [[lst[0]] + collapse(lst[1:])
-def mystery(n, L):
+    return [lst[0]] + collapse(lst[1:])
+
+# Renamed from "mystery": a second function with the same name replaced
+# the mystery(x, y) above. Returns the index of n in L, or None if absent.
+def mystery2(n, L):
     if L == []:
         return None
     if n == L[0]:
         return 0
-    return 1 + myst(L[1:])
+    rest = mystery2(n, L[1:])  # was myst(L[1:]): wrong name, missing n
+    return None if rest is None else 1 + rest
 

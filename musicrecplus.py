@@ -32,22 +32,27 @@ def loadUsers():
 
     userDict = {}
     try:
-        file = open(fileName, 'r')
-        for line in file:    
-            userName, bands = line.strip().split(":")
-            bandList = bands.split(",")
-            artists = []
-            for x in bandList:
-                artists.append(x.strip())
-            userDict[userName] = bandList
+        with open(fileName, 'r') as file:
+            for line in file:
+                if ":" not in line:
+                    continue  # skip blank or malformed lines instead of crashing
+                name, bands = line.strip().split(":", 1)
+                artists = []
+                for x in bands.split(","):
+                    if x.strip() != "":
+                        artists.append(x.strip())
+                # Store the stripped names (the unstripped list was stored
+                # before), sorted, because numMatches and drop assume sorted lists
+                userDict[name] = sorted(artists)
     except FileNotFoundError:
         file = open(fileName, "w")
         file.close()
     return userDict
 
-def getUserPreferences():
+def getUserPreferences(startOver=False):
     ''' returns the known user's preferences, if not known it will ask
-        what their preferences are
+        what their preferences are. With startOver=True (menu option e)
+        the user enters a new list from scratch.
     '''
     global userMap
     global userName
@@ -57,8 +62,8 @@ def getUserPreferences():
     global file
 
     newPref = ''
-    if userName in userMap:
-        prefs = userMap[userName]
+    if userName in userMap and not startOver:
+        prefs = list(userMap[userName])
         print("I see that you have used the system before.")
         print("Your music preferences include:")
         for artist in prefs:
@@ -67,13 +72,14 @@ def getUserPreferences():
         print("like, or just press enter")
         newPref = input("to see your recommendations:")
     else:
-        prefs.clear()
+        prefs = []  # a new list, so the saved one is not cleared by accident
         print("I see that you are a new user.")
         print("Please enter the name of an artist or band")
         newPref = input("that you like:")
 
-    while newPref != "":
-        prefs.append(newPref.strip())
+    while newPref.strip() != "":
+        if newPref.strip() not in prefs:  # no duplicates
+            prefs.append(newPref.strip())
         print("Please enter another artist or band that you")
         print("like, or just press enter")
         newPref = input("to see your recommendations:")
@@ -122,10 +128,11 @@ def getRecommendations():
     bestUser = findBestUser()
     if bestUser == []:
         return []
-    recommendations = []
+    # Combine the recommendations from every equally good user, without repeats
+    recommendations = set()
     for x in bestUser:
-        recommendations.append(drop(prefs, userMap[x]))
-    return recommendations
+        recommendations.update(drop(prefs, userMap[x]))
+    return sorted(recommendations)
 
 
 
@@ -145,7 +152,9 @@ def drop(list1, list2):
         else:
             list3.append(list2[j])
             j += 1
-    
+    # Whatever is left in list2 once list1 runs out is not in list1 either
+    # (these artists used to be dropped)
+    list3.extend(list2[j:])
     return list3
 
 def numMatches( list1, list2 ):
@@ -223,38 +232,41 @@ def popular():
        If tie, print all with most likes.
     '''
     lst = popList()
+    if lst == []:
+        print("Sorry, no artists found")
     for x in lst:
         print(x[0])
-    menu()
-    
+
 def menu():
-    '''allows user to naviagate the music recommender'''
+    '''allows user to naviagate the music recommender.
+       A loop rather than recursion: menu() used to call itself (and the
+       options called it too) after every choice, so a long session would
+       eventually hit Python's recursion limit.'''
     global userMap
     global userName
     global currUser
     global prefs
     global fileName
     global file
-    choice = input("Enter a letter to choose an option: \n e - Enter Preferences \n r - Get recommendations \n \
+    while True:
+        choice = input("Enter a letter to choose an option: \n e - Enter Preferences \n r - Get recommendations \n \
 p - Show most popular artists \n h - How popular is the most popular \n m - Which user has the most likes \n q - Save and quit \n \n Your input:")
-    
-    if choice == 'e':
-        prefs.clear()
-        prefs = getUserPreferences()
-        userMap[userName] = prefs
-    if choice == 'r':
-        recs = getRecommendations()
-        printrecs(recs)
-    if choice == 'p':
-        popular()
-    if choice == 'h':
-        howPopular()
-    if choice == 'm':
-        mostLikes()
-    if choice == 'q':
-        saveUserPreferences()
-    else:
-        menu()
+
+        if choice == 'e':
+            prefs = getUserPreferences(startOver=True)
+            userMap[userName] = prefs
+        elif choice == 'r':
+            recs = getRecommendations()
+            printrecs(recs)
+        elif choice == 'p':
+            popular()
+        elif choice == 'h':
+            howPopular()
+        elif choice == 'm':
+            mostLikes()
+        elif choice == 'q':
+            saveUserPreferences()
+            return
     
 
     
@@ -263,8 +275,10 @@ def howPopular():
     '''returns the number of user who like the most popular artists or band.
     '''   
     lst = popList()
-    print(lst[0][1])     
-    menu()
+    if lst == []:
+        print("Sorry, no artists found")
+    else:
+        print(lst[0][1])
 
 
 def popList():
@@ -295,16 +309,13 @@ def all_artists():
     all_artists = []
     artistDict = {}
     for user in userMap:
+        if user.endswith('$'):
+            continue  # private users are not counted
         for artist in userMap[user]:
-            if user[-1] != "":
-                if user[-1] != '$':
-                    if artist not in artistDict:
-                        artistDict[artist] = 1
-                    else:
-                        artistDict[artist] += 1
-    if artistDict == {}:
-        print("Sorry, no artists found")
-        menu()
+            if artist not in artistDict:
+                artistDict[artist] = 1
+            else:
+                artistDict[artist] += 1
     return artistDict
                   
 def mostLikes():
@@ -316,7 +327,8 @@ def mostLikes():
     global fileName
     global file
 
-    userMap = loadUsers()
+    # (This reloaded the file first, which threw away the current
+    # user's unsaved preferences.)
     x = 0
     y=[]
     for user in userMap:
@@ -328,7 +340,6 @@ def mostLikes():
                 y.append(user)
     for x in y:
         print(x)
-    menu()
 
 
 
@@ -336,9 +347,8 @@ def printrecs(recs):
     if recs == []:
         print('There are no recommendations at this time')
     else:
-        for i in recs:
-            for x in i:
-                print(x)
+        for x in recs:
+            print(x)
     
 
 if __name__ == "__main__":
