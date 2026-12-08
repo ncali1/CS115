@@ -54,8 +54,9 @@ def letterScore(letter, scoreList):
         return scoreList[0][1]
     return letterScore(letter, scoreList[1:])
 
-def wordScore(S, scorelist):
+def wordScore(S, scoreList):
     '''Assuming s is a string and scorelist is a list containing each letter and its score, returns the sum of the letter and the score of the word.'''
+    # (the parameter was named scorelist, so the body's scoreList was undefined)
     if S=='':
         return 0
     return letterScore(S[0], scoreList) + wordScore(S[1:], scoreList)

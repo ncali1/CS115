@@ -63,7 +63,13 @@ def spam():
     print('Bye')
 
 if __name__ == '__main__':
-    f = open('3esl.txt')
+    # 3esl.txt is the course's word list (not included in this repo);
+    # put it next to this file to run the spell checker.
+    try:
+        f = open('3esl.txt')
+    except FileNotFoundError:
+        print("Error: 3esl.txt (the word list) was not found next to lab5.py.")
+        raise SystemExit(1)
     for word in f:
         words.append(word.strip())
     f.close()

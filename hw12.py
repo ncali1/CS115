@@ -78,8 +78,10 @@ class Date(object):
                 self.month = 12
                 self.day = 31
             else:
-                self.day = DAYS_IN_MONTH[self.month -1]
                 self.month -= 1
+                self.day = DAYS_IN_MONTH[self.month]
+                if self.month == 2 and self.isLeapYear():
+                    self.day = 29  # leap years: March 1 -> February 29
         else:
             self.day -= 1
             
@@ -123,17 +125,17 @@ class Date(object):
 
     def diff(self, d2):
         '''returns the number of days between self and d2'''
-        s = 1
-        c = -1
+        # Count the steps from self to d2: negative if self is earlier.
+        # (Starting the count at -1 made the answer one day short.)
+        c = 0
         a = Date(self.month, self.day, self.year)
         while a.isBefore(d2):
-            c += 1
-            s = -1
+            c -= 1
             a.tomorrow()
         while a.isAfter(d2):
             c += 1
             a.yesterday()
-        return s * c
+        return c
 
 
     def dow(self):

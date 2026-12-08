@@ -50,17 +50,5 @@ def deepReverse(L):
        return deepReverse(L[1:]) + [L[0]]
 
 def odd(x):
-    if x%2 == 1
-        
-
-
-
-
-
-
-
-
-
-
-
-
+    # (This was left unfinished: no colon and no body.)
+    return x % 2 == 1
